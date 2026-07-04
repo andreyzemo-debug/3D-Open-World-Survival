@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LAST HORIZON</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loading-screen">
+  <div class="loading-inner">
+    <h1 class="game-title">LAST HORIZON</h1>
+    <p class="loading-sub">Rebuilding the ruins...</p>
+    <div class="loading-bar-outer"><div id="loading-bar-fill"></div></div>
+    <p id="loading-percent">0%</p>
+  </div>
+</div>
+
+<!-- MAIN MENU -->
+<div id="main-menu" class="overlay-screen hidden">
+  <div class="menu-panel glass">
+    <h1 class="game-title">LAST HORIZON</h1>
+    <p class="game-tagline">The world ended. Your story didn't.</p>
+    <div class="menu-buttons">
+      <button id="btn-new-game" class="btn-primary">New Game</button>
+      <button id="btn-continue" class="btn-secondary">Continue</button>
+      <button id="btn-settings-menu" class="btn-secondary">Settings</button>
+      <button id="btn-achievements-menu" class="btn-secondary">Achievements</button>
+    </div>
+    <p class="menu-footer">WASD move · Mouse look · Shift sprint · Ctrl crouch · E interact · I inventory · C craft · M map · ESC pause</p>
+  </div>
+</div>
+
+<!-- GAME CANVAS CONTAINER -->
+<div id="canvas-container"></div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="crosshair"></div>
+  <div id="damage-vignette"></div>
+
+  <div id="top-bar">
+    <div id="compass">
+      <div id="compass-track"></div>
+      <div id="compass-marker">▼</div>
+      <div id="quest-arrow">➤</div>
+    </div>
+    <div id="clock-widget">
+      <span id="clock-icon">☀</span>
+      <span id="clock-text">Day 1 · 06:00</span>
+      <span id="weather-icon"></span>
+    </div>
+  </div>
+
+  <div id="minimap-wrap">
+    <canvas id="minimap-canvas" width="160" height="160"></canvas>
+    <div id="minimap-label">MAP</div>
+  </div>
+
+  <div id="quest-tracker" class="glass">
+    <div id="quest-tracker-title">No Active Quest</div>
+    <div id="quest-tracker-desc"></div>
+    <div id="quest-tracker-progress"></div>
+  </div>
+
+  <div id="stats-panel" class="glass">
+    <div class="stat-row"><span class="stat-icon">❤</span><div class="stat-bar-outer"><div id="bar-health" class="stat-bar-fill bar-health"></div></div></div>
+    <div class="stat-row"><span class="stat-icon">🍖</span><div class="stat-bar-outer"><div id="bar-hunger" class="stat-bar-fill bar-hunger"></div></div></div>
+    <div class="stat-row"><span class="stat-icon">💧</span><div class="stat-bar-outer"><div id="bar-thirst" class="stat-bar-fill bar-thirst"></div></div></div>
+    <div class="stat-row"><span class="stat-icon">⚡</span><div class="stat-bar-outer"><div id="bar-stamina" class="stat-bar-fill bar-stamina"></div></div></div>
+  </div>
+
+  <div id="interact-prompt" class="glass hidden">Press <b>E</b> to interact</div>
+
+  <div id="hotbar">
+    <div class="hotbar-slot" data-slot="0"><span class="hotbar-key">1</span><span class="hotbar-icon"></span><span class="hotbar-count"></span></div>
+    <div class="hotbar-slot" data-slot="1"><span class="hotbar-key">2</span><span class="hotbar-icon"></span><span class="hotbar-count"></span></div>
+    <div class="hotbar-slot" data-slot="2"><span class="hotbar-key">3</span><span class="hotbar-icon"></span><span class="hotbar-count"></span></div>
+    <div class="hotbar-slot" data-slot="3"><span class="hotbar-key">4</span><span class="hotbar-icon"></span><span class="hotbar-count"></span></div>
+    <div class="hotbar-slot" data-slot="4"><span class="hotbar-key">5</span><span class="hotbar-icon"></span><span class="hotbar-count"></span></div>
+    <div class="hotbar-hint">G: place selected</div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <div id="hud-buttons">
+    <button class="hud-icon-btn" id="btn-open-inventory" title="Inventory (I)">🎒</button>
+    <button class="hud-icon-btn" id="btn-open-crafting" title="Crafting (C)">🛠</button>
+    <button class="hud-icon-btn" id="btn-open-map" title="Map (M)">🗺</button>
+    <button class="hud-icon-btn" id="btn-open-quests" title="Quests (J)">📜</button>
+    <button class="hud-icon-btn" id="btn-open-pause" title="Pause (ESC)">⏸</button>
+  </div>
+</div>
+
+<!-- INVENTORY PANEL -->
+<div id="inventory-panel" class="overlay-panel hidden">
+  <div class="panel-box glass">
+    <div class="panel-header"><h2>Inventory</h2><button class="btn-close" data-close="inventory-panel">✕</button></div>
+    <div id="inventory-grid"></div>
+    <div id="inventory-detail">Select an item to inspect it.</div>
+  </div>
+</div>
+
+<!-- CRAFTING PANEL -->
+<div id="crafting-panel" class="overlay-panel hidden">
+  <div class="panel-box glass">
+    <div class="panel-header"><h2>Crafting</h2><button class="btn-close" data-close="crafting-panel">✕</button></div>
+    <div id="crafting-list"></div>
+  </div>
+</div>
+
+<!-- MAP PANEL -->
+<div id="map-panel" class="overlay-panel hidden">
+  <div class="panel-box glass panel-box-wide">
+    <div class="panel-header"><h2>World Map</h2><button class="btn-close" data-close="map-panel">✕</button></div>
+    <canvas id="fullmap-canvas" width="600" height="600"></canvas>
+    <div id="map-legend"></div>
+  </div>
+</div>
+
+<!-- QUEST LOG PANEL -->
+<div id="quests-panel" class="overlay-panel hidden">
+  <div class="panel-box glass">
+    <div class="panel-header"><h2>Quest Log</h2><button class="btn-close" data-close="quests-panel">✕</button></div>
+    <div id="quests-list"></div>
+  </div>
+</div>
+
+<!-- ACHIEVEMENTS PANEL -->
+<div id="achievements-panel" class="overlay-panel hidden">
+  <div class="panel-box glass">
+    <div class="panel-header"><h2>Achievements</h2><button class="btn-close" data-close="achievements-panel">✕</button></div>
+    <div id="achievements-list"></div>
+  </div>
+</div>
+
+<!-- SETTINGS PANEL -->
+<div id="settings-panel" class="overlay-panel hidden">
+  <div class="panel-box glass">
+    <div class="panel-header"><h2>Settings</h2><button class="btn-close" data-close="settings-panel">✕</button></div>
+    <div class="settings-row"><label>Mouse Sensitivity</label><input type="range" id="set-sensitivity" min="0.5" max="4" step="0.1"></div>
+    <div class="settings-row"><label>Field of View</label><input type="range" id="set-fov" min="60" max="100" step="1"></div>
+    <div class="settings-row"><label>Master Volume</label><input type="range" id="set-master-vol" min="0" max="1" step="0.05"></div>
+    <div class="settings-row"><label>Ambient Volume</label><input type="range" id="set-ambient-vol" min="0" max="1" step="0.05"></div>
+    <div class="settings-row"><label>SFX Volume</label><input type="range" id="set-sfx-vol" min="0" max="1" step="0.05"></div>
+    <div class="settings-row"><label>Render Quality</label>
+      <select id="set-quality">
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+    </div>
+    <div class="settings-row"><label>Invert Y Axis</label><input type="checkbox" id="set-invert-y"></div>
+    <button id="btn-apply-settings" class="btn-primary">Apply</button>
+  </div>
+</div>
+
+<!-- PAUSE MENU -->
+<div id="pause-menu" class="overlay-panel hidden">
+  <div class="panel-box glass">
+    <h2>Paused</h2>
+    <div class="menu-buttons">
+      <button id="btn-resume" class="btn-primary">Resume</button>
+      <button id="btn-save" class="btn-secondary">Save Game</button>
+      <button id="btn-pause-settings" class="btn-secondary">Settings</button>
+      <button id="btn-pause-achievements" class="btn-secondary">Achievements</button>
+      <button id="btn-quit" class="btn-secondary">Main Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME OVER SCREEN -->
+<div id="gameover-screen" class="overlay-screen hidden">
+  <div class="menu-panel glass">
+    <h1 class="game-title gameover-title">YOU DIED</h1>
+    <p id="gameover-stats"></p>
+    <div class="menu-buttons">
+      <button id="btn-respawn" class="btn-primary">Respawn</button>
+      <button id="btn-gameover-menu" class="btn-secondary">Main Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- VICTORY SCREEN -->
+<div id="victory-screen" class="overlay-screen hidden">
+  <div class="menu-panel glass">
+    <h1 class="game-title victory-title">LAST HORIZON REACHED</h1>
+    <p id="victory-text">Against all odds, you found it. The safe zone. A new beginning.</p>
+    <p id="victory-stats"></p>
+    <div class="menu-buttons">
+      <button id="btn-play-again" class="btn-primary">Play Again</button>
+      <button id="btn-victory-menu" class="btn-secondary">Main Menu</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/128/three.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
